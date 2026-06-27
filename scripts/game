@@ -1,0 +1,65 @@
+import android.content.Intent
+import android.os.Bundle
+import android.os.CountDownTimer
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import kotlin.random.Random
+
+class FocusGameActivity : AppCompatActivity() {
+
+    private lateinit var target: ImageView
+    private lateinit var scoreText: TextView
+    private lateinit var timerText: TextView
+    private var score = 0
+    private var gameOver = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_focus_game)
+
+        target = findViewById(R.id.target)
+        scoreText = findViewById(R.id.scoreText)
+        timerText = findViewById(R.id.timerText)
+
+        // Start countdown (e.g., 15 seconds)
+        object : CountDownTimer(15000, 1000) {
+            override fun onTick(millisUntilFinished: Long) {
+                timerText.text = "Time: ${millisUntilFinished / 1000}s"
+            }
+
+            override fun onFinish() {
+                gameOver = true
+                unlockApp()
+            }
+        }.start()
+
+        // Tap target to increase score
+        target.setOnClickListener {
+            if (!gameOver) {
+                score++
+                scoreText.text = "Score: $score"
+                moveTarget()
+            }
+        }
+
+        moveTarget()
+    }
+
+    private fun moveTarget() {
+        val x = Random.nextInt(100, 800)
+        val y = Random.nextInt(200, 1200)
+        target.x = x.toFloat()
+        target.y = y.toFloat()
+    }
+
+    private fun unlockApp() {
+        // Example: launch the blocked app after game ends
+        val launchIntent = packageManager.getLaunchIntentForPackage("com.example.blockedapp")
+        launchIntent?.let {
+            startActivity(it)
+        }
+        finish()
+    }
+}
